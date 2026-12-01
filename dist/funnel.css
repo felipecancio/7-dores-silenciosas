@@ -22,7 +22,7 @@
 body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% -12%, #ead8d8, transparent 34rem); }
 button, a { font: inherit; }
 button { cursor: pointer; }
-button:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid #98502e; outline-offset: 4px; }
+button:focus-visible, a:focus-visible, summary:focus-visible, input:focus-visible { outline: 3px solid #98502e; outline-offset: 4px; }
 p { line-height: 1.55; }
 h1, h2, h3 { margin: 0; }
 h1, h2 { font-family: var(--serif); font-weight: 600; line-height: 1.05; letter-spacing: -.045em; text-wrap: balance; }
@@ -54,6 +54,7 @@ progress::-moz-progress-bar { background: var(--plum); }
 .screen { padding: clamp(24px, 6vw, 40px); border: 1px solid var(--line); border-radius: 24px; background: var(--paper); box-shadow: 0 20px 60px #47273d12; }
 .screen, .sales { animation: arrive .24s ease-out; }
 @keyframes arrive { from { opacity: .5; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .screen-header { margin-bottom: 23px; }
 .lead { max-width: 45ch; margin: 13px 0 0; }
 .muted, .micro { color: var(--muted); }
@@ -129,6 +130,25 @@ progress::-moz-progress-bar { background: var(--plum); }
 .author-copy > p { margin: 0 0 16px; }
 .author-copy strong { color: var(--plum); }
 .author-copy .author-invitation { margin-bottom: 22px; color: var(--plum); }
+.voice-message { display: flex; flex-direction: column; align-items: center; margin-top: 18px; }
+.voice-photo { width: min(100%, 250px); aspect-ratio: 1; margin: 0 0 25px; padding: 7px; border: 1px solid #d6b196; border-radius: 50%; background: linear-gradient(145deg, #f8e8db, #8d543d); box-shadow: 0 14px 30px #5a34492b; }
+.voice-photo img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; object-position: center; }
+.voice-message-text { max-width: 45ch; margin: 0 0 22px; color: var(--muted); font-size: .98rem; text-align: center; }
+.voice-player { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; margin: 0 0 22px; padding: 12px; border: 1px solid #c4dccb; border-radius: 16px; background: #e7f3ea; text-align: left; }
+.voice-play { display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; color: #fff; background: #337856; font-size: 1rem; box-shadow: 0 4px 10px #24513b36; transition: background .15s, transform .15s; }
+.voice-play:hover { background: #245b40; transform: translateY(-1px); }
+.voice-play-icon { display: inline-block; transform: translateX(1px); letter-spacing: -2px; }
+.voice-player-main { display: grid; gap: 8px; min-width: 0; }
+.voice-progress { appearance: none; width: 100%; height: 5px; margin: 0; border-radius: 999px; background: #b3cfbb; cursor: pointer; }
+.voice-progress::-webkit-slider-thumb { appearance: none; width: 13px; height: 13px; border: 0; border-radius: 50%; background: #337856; box-shadow: 0 1px 3px #24513b55; }
+.voice-progress::-moz-range-thumb { width: 13px; height: 13px; border: 0; border-radius: 50%; background: #337856; box-shadow: 0 1px 3px #24513b55; }
+.voice-player-meta { display: flex; justify-content: space-between; gap: 10px; color: #37634b; font-size: .72rem; line-height: 1; }
+.voice-player-meta span:first-child { color: #245b40; font-weight: 760; }
+.voice-message .primary.voice-cta-ready { animation: voice-cta-ready 1.5s ease-in-out 3; }
+@keyframes voice-cta-ready {
+  0%, 100% { box-shadow: 0 0 0 0 #92522e00; transform: translateY(0); }
+  50% { box-shadow: 0 0 0 6px #92522e26; transform: translateY(-1px); }
+}
 .footer { margin-top: 20px; text-align: center; color: var(--muted); font-size: .72rem; }
 
 body[data-view="oferta"] .shell { width: min(100% - 44px, 1120px); }
@@ -198,6 +218,9 @@ dialog::backdrop { background: #29192a99; }
   .brand .sunburst { transform: scale(.8); }
   .screen { border-radius: 17px; }
   .screen-header { margin-bottom: 17px; }
+  .voice-photo { width: min(100%, 220px); }
+  .voice-player { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; padding: 10px; }
+  .voice-play { width: 44px; height: 44px; }
   .intro-ornament { min-height: 116px; }
   .choice { gap: 8px; padding-inline: 10px; }
   .offer-hero, .offer-section, .close-offer { border-radius: 15px; }

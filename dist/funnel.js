@@ -62,47 +62,53 @@ const etapas = [
   { id: "inicio", tipo: "inicio" },
   {
     id: "reacao", tipo: "unica", grupo: "O que você sente",
-    titulo: "Quando algo mexe com você, qual costuma ser sua primeira reação?",
-    instrucao: "Escolha sua reação mais comum.",
+    titulo: "Quando alguma coisa machuca você por dentro, o que costuma acontecer?",
+    instrucao: "Escolha a resposta que mais se aproxima de você.",
     opcoes: [
-      alternativa("Guardo o que sinto por medo de rejeição ou julgamento.", ["rejeicao", "vergonha"]),
-      alternativa("Fico com raiva e me sinto mal"),
-      alternativa("Fico alerta, tentando evitar que aconteça de novo.", "confianca"),
-      alternativa("Busco uma pessoa pra desabafar")
+      alternativa("Digo que está tudo bem e guardo o que senti. 🤐", ["rejeicao", "vergonha"]),
+      alternativa("Fico pensando no que aconteceu, mesmo tentando seguir o dia. 💭", ["culpa", "perda", "vergonha"]),
+      alternativa("Me afasto e prefiro ficar na minha. 🚪", ["solidao", "rejeicao"]),
+      alternativa("Reajo na hora e depois fico pensando na minha reação. ⚡", ["confianca", "autocobranca"]),
+      alternativa("Procuro alguém com quem possa conversar. 💬", ["solidao", "confianca"])
     ]
   },
   {
     id: "areas", tipo: "multipla", grupo: "O que você sente",
-    titulo: "Onde esse peso aparece com mais força?",
-    instrucao: "Marque uma ou mais áreas da sua vida.",
+    titulo: "Em quais momentos você mais percebe isso acontecendo?",
+    instrucao: "Marque uma ou mais respostas.",
     opcoes: [
-      alternativa("Nos meus relacionamentos.", null, "nos seus vínculos afetivos"),
-      alternativa("na minha família", null, "na convivência familiar"),
-      alternativa("no trabalho", null, "na rotina profissional"),
-      alternativa("nas minhas amizades", null, "na relação com seus amigos"),
-      alternativa("Quando estou só", null, "nos momentos que passa a sós")
+      alternativa("Nas relações amorosas.", null, "nas suas relações amorosas"),
+      alternativa("Na convivência com a família.", null, "na convivência com a família"),
+      alternativa("Nas amizades.", null, "nas suas amizades"),
+      alternativa("No trabalho ou nas responsabilidades do dia a dia.", null, "no trabalho e nas responsabilidades do dia a dia"),
+      alternativa("Quando estou só, pensando na minha vida.", null, "nos momentos em que fica só, pensando na sua vida")
     ]
   },
   {
     id: "pensamento", tipo: "unica", grupo: "O que você sente",
-    titulo: "Depois que a situação passa, qual pensamento fica?",
-    instrucao: "Qual frase mais combina com você?",
+    titulo: "Nesses momentos, qual pensamento mais se aproxima do que passa pela sua cabeça?",
+    instrucao: "Escolha a frase que mais combina com você.",
     opcoes: [
-      alternativa("“Será que sou importante para as pessoas ao meu redor?”", ["rejeicao", "solidao"]),
-      alternativa("“Queria apagar o que aconteceu ou ter agido diferente.”", ["vergonha", "culpa"]),
-      alternativa("“Tenho medo de sofrer de novo com uma decepção ou despedida.”", ["confianca", "perda"]),
-      alternativa("“Preciso fazer mais e acertar da próxima vez.”", "autocobranca")
+      alternativa("“Será que gostam de mim do jeito que eu sou?” 🤍", ["rejeicao", "solidao"]),
+      alternativa("“Queria ter alguém com quem dividir o que estou vivendo.” 🤝", "solidao"),
+      alternativa("“Se soubessem certas coisas sobre mim, talvez me olhassem diferente.” 🙈", "vergonha"),
+      alternativa("“É difícil confiar depois do que aconteceu.” 🧱", "confianca"),
+      alternativa("“Eu deveria ter feito mais ou feito melhor.” 🎯", "autocobranca"),
+      alternativa("“Queria poder voltar atrás e mudar o que fiz.” ↩️", "culpa"),
+      alternativa("“Sinto falta de alguém ou de uma fase da vida que não volta.” 🌙", "perda")
     ]
   },
   {
-    id: "tentativas", tipo: "auto", grupo: "O que se repete",
-    titulo: "O que você costuma fazer para aliviar esse peso?",
-    instrucao: "Pense no que você costuma fazer.",
+    id: "impacto", tipo: "unica", grupo: "O que você sente",
+    titulo: "Quando esse pensamento aparece, o que fica mais difícil para você?",
+    instrucao: "Escolha o que mais acontece com você.",
     opcoes: [
-      alternativa("Me ocupo com outras coisas e espero passar."),
-      alternativa("Tento entender o que sinto escrevendo ou conversando com alguém."),
-      alternativa("Busco apoio na oração ou na minha fé."),
-      alternativa("Ainda estou procurando um jeito de lidar com isso.")
+      alternativa("Falar com clareza sobre o que sinto ou preciso.", ["rejeicao", "confianca"]),
+      alternativa("Relaxar sem ficar revivendo o que aconteceu.", ["culpa", "vergonha"]),
+      alternativa("Me aproximar das pessoas e confiar.", ["solidao", "confianca"]),
+      alternativa("Me tratar com mais compreensão.", ["autocobranca", "vergonha"]),
+      alternativa("Aproveitar o presente e fazer novos planos.", "perda"),
+      alternativa("Ainda não sei perceber como isso me afeta.")
     ]
   },
   {
@@ -114,67 +120,80 @@ const etapas = [
     convite: "Continue para descobrir qual das <strong>7 dores silenciosas</strong> mais aparece nas suas respostas e encontrar um <strong>primeiro passo de cura para hoje.</strong>"
   },
   {
-    id: "sentimentos", tipo: "multipla", grupo: "O que se repete",
-    titulo: "Quais desses sentimentos você mais se identifica?",
-    instrucao: "Pode marcar mais de um.",
+    id: "tentativas", tipo: "unica", grupo: "O que se repete",
+    titulo: "Quando você percebe esse peso, o que costuma fazer para se sentir melhor?",
+    instrucao: "Escolha o que mais se aproxima do que você faz.",
     opcoes: [
-      alternativa("Rejeição", "rejeicao"),
-      alternativa("Solidão", "solidao"),
-      alternativa("Vergonha", "vergonha"),
-      alternativa("Quebra de confiança", "confianca"),
-      alternativa("Autocobrança", "autocobranca"),
-      alternativa("Culpa", "culpa"),
-      alternativa("Perdas e despedidas", "perda")
+      alternativa("Me ocupo com outras coisas para distrair a cabeça. 🧩", ["autocobranca", "perda"]),
+      alternativa("Converso com alguém em quem confio. 💬", ["solidao", "confianca"]),
+      alternativa("Tento organizar o que sinto pensando ou escrevendo. ✍️", ["culpa", "vergonha"]),
+      alternativa("Busco conforto na oração e na minha fé. 🙏", "solidao"),
+      alternativa("Ainda não encontrei uma forma que me ajude muito. 🌫️")
     ]
   },
   {
-    id: "custo", tipo: "unica", grupo: "O que se repete",
-    titulo: "Você sente que ama mais as pessoas queridas do que elas te amam de volta?",
-    instrucao: "Pense nas suas relações mais próximas.",
+    id: "efeito", tipo: "unica", grupo: "O que se repete",
+    titulo: "Depois disso, como você costuma ficar?",
+    instrucao: "Escolha a resposta mais próxima do que acontece depois.",
     opcoes: [
-      alternativa("Sim", ["rejeicao", "solidao"]),
-      alternativa("Algumas vezes", ["rejeicao", "solidao"]),
-      alternativa("Não...")
+      alternativa("Consigo me sentir melhor e entender o que preciso."),
+      alternativa("Sinto alívio, mas o incômodo volta em situações parecidas.", ["confianca", "perda"]),
+      alternativa("Fico melhor naquele momento, mas ainda tenho dificuldade de falar sobre o assunto.", ["rejeicao", "solidao"]),
+      alternativa("Nem sempre consigo perceber o que mudou.")
     ]
   },
   {
-    id: "frequencia", tipo: "auto", grupo: "O que se repete",
-    titulo: "Quem costuma te dar mais apoio nos momentos difíceis?",
-    instrucao: "Escolha quem mais está presente.",
-    opcoes: ["A família", "Amigos", "Parceiro/a", "Sinto que não recebo apoio..."].map(texto => alternativa(texto))
+    id: "dificuldade", tipo: "unica", grupo: "O que se repete",
+    titulo: "Quando você tenta cuidar melhor do que sente, qual dificuldade mais aparece?",
+    instrucao: "Escolha a dificuldade que mais reconhece em você.",
+    opcoes: [
+      alternativa("Entender exatamente o que está me incomodando. 🔎", ["vergonha", "culpa"]),
+      alternativa("Encontrar palavras para falar sobre isso. 🗣️", ["rejeicao", "solidao"]),
+      alternativa("Olhar para o que aconteceu sem me julgar tanto. ⚖️", ["culpa", "autocobranca"]),
+      alternativa("Saber o que posso fazer na prática. 🧭", "confianca"),
+      alternativa("Conseguir reservar um momento para mim. ⏳", "autocobranca"),
+      alternativa("Já encontrei um caminho e quero continuar avançando. 🌱")
+    ]
   },
   { id: "caminho", tipo: "caminho", grupo: "Seu primeiro passo" },
   {
+    id: "mudanca", tipo: "unica", grupo: "Seu primeiro passo",
+    titulo: "Qual pequena mudança faria mais diferença na sua vida hoje?",
+    instrucao: "Escolha a mudança que mais deseja viver.",
+    opcoes: [
+      alternativa("Conseguir dizer o que sinto sem tanto receio.", ["rejeicao", "confianca"]),
+      alternativa("Me sentir mais à vontade para pedir e receber apoio.", ["solidao", "rejeicao"]),
+      alternativa("Lembrar do que aconteceu sem passar tanto tempo remoendo.", ["culpa", "perda"]),
+      alternativa("Me cobrar menos e reconhecer meus próprios limites.", "autocobranca"),
+      alternativa("Voltar a aproveitar momentos e fazer planos.", "perda")
+    ]
+  },
+  {
+    id: "preferencia", tipo: "unica", grupo: "Seu primeiro passo",
+    titulo: "Quando você leva o que sente para a oração, como costuma ser?",
+    instrucao: "Escolha a resposta que mais se aproxima da sua experiência.",
+    opcoes: [
+      alternativa("Consigo falar com sinceridade e encontro acolhimento. 🙏", null, "falar com Deus com sinceridade"),
+      alternativa("Quero falar, mas às vezes me faltam palavras. 🕯️", null, "encontrar palavras para a oração"),
+      alternativa("Acabo rezando sem entrar no que está me machucando. 🤲", null, "aprofundar sua oração"),
+      alternativa("Tenho me afastado da oração e gostaria de retomar. 🌿", null, "retomar sua oração"),
+      alternativa("A oração ainda não faz parte da minha rotina. 🕊️", null, "conhecer uma prática de oração")
+    ]
+  },
+  {
     id: "objetivo", tipo: "unica", grupo: "Seu primeiro passo",
-    titulo: "Qual mudança você mais gostaria de praticar?",
-    instrucao: "Indique o que mais deseja mudar.",
+    titulo: "Pensando no que você respondeu até aqui, o que mais ajudaria você a começar?",
+    instrucao: "Escolha o primeiro passo que faria mais sentido para você.",
     opcoes: [
-      alternativa("Expressar o que preciso e pedir apoio com mais clareza.", null, "comunicar suas necessidades e se sentir mais à vontade para pedir ajuda"),
-      alternativa("Responder com calma em situações difíceis.", null, "encontrar mais equilíbrio ao lidar com momentos difíceis"),
-      alternativa("Olhar para minha história com mais gentileza.", null, "acolher seu passado com mais compreensão"),
-      alternativa("Abrir espaço para falar sobre isso em oração.", null, "levar seus sentimentos para a sua conversa com Deus")
-    ]
-  },
-  {
-    id: "preferencia", tipo: "auto", grupo: "Seu primeiro passo",
-    titulo: "Você tem o costume de se abrir nas suas orações?",
-    instrucao: "Pense em como costuma orar.",
-    opcoes: [
-      alternativa("Sempre", null, "oracao"),
-      alternativa("Nem assim eu me abro", null, "escrita"),
-      alternativa("Não tenho costume de orar...", null, "leitura")
-    ]
-  },
-  {
-    id: "oportunidade", tipo: "auto", grupo: "Seu primeiro passo",
-    titulo: "Se você pudesse identificar o motivo da sua dor hoje e <em>curá-la</em>, você aproveitaria essa oportunidade?",
-    opcoes: [
-      alternativa("Com certeza"),
-      alternativa("Prefiro que nada mude")
+      alternativa("Uma reflexão que me ajude a compreender melhor o que sinto.", null, "compreender melhor o que sente"),
+      alternativa("Perguntas para colocar no papel o que ainda está confuso.", null, "colocar no papel o que ainda está confuso"),
+      alternativa("Uma prática simples para experimentar no dia a dia.", null, "experimentar uma prática simples no dia a dia"),
+      alternativa("Uma oração que me ajude a falar com Deus sobre isso.", null, "falar com Deus sobre isso")
     ]
   },
   { id: "analise", tipo: "analise" },
   { id: "resultado", tipo: "resultado" },
+  { id: "mensagem", tipo: "mensagem" },
   { id: "oferta", tipo: "oferta" }
 ];
 
@@ -222,11 +241,13 @@ function resultado() {
       }
     }
   }
-  const prioridades = [selecionadas("custo")[0]?.tema].flat();
+  const prioridades = [selecionadas("pensamento")[0]?.tema].flat();
   const ordem = Object.keys(temas).sort((a, b) => notas[b] - notas[a] || Number(prioridades.includes(b)) - Number(prioridades.includes(a)));
   const principal = ordem[0];
-  const sentimentos = selecionadas("sentimentos").map(opcao => opcao.tema);
-  const feridas = ordem.filter(id => sentimentos.includes(id)).slice(0, 2).map(id => temas[id]);
+  const temasSelecionados = etapas
+    .flatMap(etapa => selecionadas(etapa.id))
+    .flatMap(opcao => [opcao.tema].flat().filter(Boolean));
+  const feridas = ordem.filter(id => temasSelecionados.includes(id)).slice(0, 2).map(id => temas[id]);
   if (!feridas.length) feridas.push(temas[principal]);
   return {
     tema: feridas[0],
@@ -296,6 +317,67 @@ function telaResultado() {
     ${primary("Ver por onde começar")}
     <p class="micro">Esta leitura é uma sugestão de reflexão com base nas suas respostas.</p>
   </div>`;
+}
+
+function telaMensagem() {
+  return `<div class="screen voice-message">
+    <h1 id="stage-title" class="sr-only" tabindex="-1">Mensagem de voz</h1>
+    <div class="voice-photo">
+      <img src="padre-mensagem.png" width="1536" height="1536" alt="Padre com Bíblia diante de uma igreja">
+    </div>
+    <p class="voice-message-text">Você está muito perto de descobrir como curar essas dores silenciosas que estão guardadas no seu peito, pra isso te deixei uma mensagem de voz abaixo, é muito importante ouvir 🙏</p>
+    <div class="voice-player" aria-label="Mensagem de voz">
+      <audio id="voice-audio" preload="metadata" src="mensagem-padre.mp3"></audio>
+      <button class="voice-play" type="button" aria-label="Reproduzir mensagem de voz">
+        <span class="voice-play-icon" aria-hidden="true">▶</span>
+      </button>
+      <div class="voice-player-main">
+        <input class="voice-progress" type="range" min="0" max="100" value="0" step="0.1" aria-label="Posição da mensagem de voz">
+        <div class="voice-player-meta">
+          <span>Mensagem de voz</span>
+          <span><span class="voice-current">0:00</span> <span aria-hidden="true">·</span> <span class="voice-duration">0:00</span></span>
+        </div>
+      </div>
+    </div>
+    ${primary("Continuar!")}
+  </div>`;
+}
+
+function formatAudioTime(seconds) {
+  if (!Number.isFinite(seconds)) return "0:00";
+  const total = Math.max(0, Math.floor(seconds));
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
+
+function setupVoicePlayer() {
+  const audio = stage.querySelector("#voice-audio");
+  const play = stage.querySelector(".voice-play");
+  const icon = stage.querySelector(".voice-play-icon");
+  const progress = stage.querySelector(".voice-progress");
+  const currentTime = stage.querySelector(".voice-current");
+  const duration = stage.querySelector(".voice-duration");
+  const cta = stage.querySelector(".voice-message .primary");
+
+  const updatePlayer = () => {
+    const hasDuration = Number.isFinite(audio.duration) && audio.duration > 0;
+    currentTime.textContent = formatAudioTime(audio.currentTime);
+    duration.textContent = formatAudioTime(audio.duration);
+    progress.value = hasDuration ? (audio.currentTime / audio.duration) * 100 : 0;
+    icon.textContent = audio.paused ? "▶" : "❚❚";
+    play.setAttribute("aria-label", audio.paused ? "Reproduzir mensagem de voz" : "Pausar mensagem de voz");
+  };
+
+  play.addEventListener("click", () => {
+    if (audio.paused) audio.play().catch(() => updatePlayer());
+    else audio.pause();
+  });
+  progress.addEventListener("input", () => {
+    if (Number.isFinite(audio.duration)) audio.currentTime = audio.duration * (Number(progress.value) / 100);
+  });
+  audio.addEventListener("play", () => cta.classList.remove("voice-cta-ready"));
+  audio.addEventListener("ended", () => cta.classList.add("voice-cta-ready"));
+  ["loadedmetadata", "timeupdate", "play", "pause", "ended"].forEach(event => audio.addEventListener(event, updatePlayer));
+  updatePlayer();
 }
 
 function joinList(values) {
@@ -458,7 +540,7 @@ function showAnalysis() {
   const meter = stage.querySelector("#analysis-bar");
   const started = performance.now();
   analysisTimer = window.setInterval(() => {
-    const percent = Math.min(100, Math.round((performance.now() - started) / 8));
+    const percent = Math.min(100, Math.round(((performance.now() - started) / 5000) * 100));
     meter.value = percent;
     if (percent === 100) go(current + 1);
   }, 40);
@@ -485,6 +567,10 @@ function render() {
       showAnalysis();
       break;
     case "resultado": stage.innerHTML = telaResultado(); break;
+    case "mensagem":
+      stage.innerHTML = telaMensagem();
+      setupVoicePlayer();
+      break;
     case "caminho": stage.innerHTML = telaCaminho(); break;
     case "oferta": stage.innerHTML = telaOferta(); break;
     default: stage.innerHTML = pergunta(etapa);
