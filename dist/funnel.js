@@ -208,6 +208,8 @@ const analysisIndex = etapas.findIndex(({ tipo }) => tipo === "analise");
 const symbol = '<span class="sunburst" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>';
 let current = 0;
 let analysisTimer;
+let voiceUnlockTimer;
+let stickyOfferTimer;
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -264,6 +266,7 @@ function inicio() {
     <div class="intro-copy">
       ${heading("Que dor você tem carregado <em>em silêncio?</em>", "Responda a algumas perguntas para reconhecer o que tem pesado na sua vida e encontrar um primeiro passo de cura.", "Quiz de reflexão")}
       ${primary("Começar")}
+      <button class="temporary-shortcut" type="button" data-action="preview-offer">Atalho temporário: abrir página final →</button>
       <p class="micro">Leva apenas <strong>1 minuto</strong></p>
     </div>
   </div>`;
@@ -310,12 +313,12 @@ function telaResultado() {
     <div class="symbol-tile">${symbol}</div>
     ${heading(`Suas principais feridas vêm da:<br><em>${joinList(feridas.map(tema => tema.nome.toLowerCase()))}</em>`, "", "Seu resultado")}
     ${feridas.map(tema => `<p class="muted">${tema.sinais}</p>`).join("")}
+    <p class="result-social-proof">73% das pessoas deram respostas parecidas com as suas e já conseguiram ajuda pra se libertarem da dor que as atormentavam 🙏</p>
     <div class="insight">
       <p><strong>Onde você sente isso</strong><br>Esse desconforto aparece ${joinList(areas)}.</p>
       <p><strong>O que você quer mudar</strong><br>Seu desejo é ${objetivo}.</p>
     </div>
     ${primary("Ver por onde começar")}
-    <p class="micro">Esta leitura é uma sugestão de reflexão com base nas suas respostas.</p>
   </div>`;
 }
 
@@ -326,9 +329,10 @@ function telaMensagem() {
       <img src="padre-mensagem.png" width="1536" height="1536" alt="Padre com Bíblia diante de uma igreja">
     </div>
     <p class="voice-message-text">Você está muito perto de descobrir como curar essas dores silenciosas que estão guardadas no seu peito, pra isso te deixei uma mensagem de voz abaixo, é muito importante ouvir 🙏</p>
+    <p class="voice-play-hint" id="voice-play-hint"><span aria-hidden="true">↓</span> Toque no play para ouvir a mensagem</p>
     <div class="voice-player" aria-label="Mensagem de voz">
-      <audio id="voice-audio" preload="metadata" src="mensagem-padre.mp3"></audio>
-      <button class="voice-play" type="button" aria-label="Reproduzir mensagem de voz">
+      <audio id="voice-audio" preload="metadata" src="mensagem-padre.mp3?v=20261207-musica-4"></audio>
+      <button class="voice-play" type="button" aria-label="Reproduzir mensagem de voz" aria-describedby="voice-play-hint">
         <span class="voice-play-icon" aria-hidden="true">▶</span>
       </button>
       <div class="voice-player-main">
@@ -339,7 +343,7 @@ function telaMensagem() {
         </div>
       </div>
     </div>
-    ${primary("Continuar!")}
+    <button type="button" class="primary" data-action="next" hidden disabled>Continuar! <span aria-hidden="true">→</span></button>
   </div>`;
 }
 
@@ -357,6 +361,18 @@ function setupVoicePlayer() {
   const currentTime = stage.querySelector(".voice-current");
   const duration = stage.querySelector(".voice-duration");
   const cta = stage.querySelector(".voice-message .primary");
+  const unlockAt = Date.now() + 10000;
+  const updateContinue = () => {
+    const waiting = Date.now() < unlockAt;
+    cta.hidden = waiting;
+    cta.disabled = waiting;
+    if (!waiting) {
+      window.clearInterval(voiceUnlockTimer);
+      if (audio.ended) cta.classList.add("voice-cta-ready");
+    }
+  };
+  voiceUnlockTimer = window.setInterval(updateContinue, 200);
+  updateContinue();
 
   const updatePlayer = () => {
     const hasDuration = Number.isFinite(audio.duration) && audio.duration > 0;
@@ -375,7 +391,9 @@ function setupVoicePlayer() {
     if (Number.isFinite(audio.duration)) audio.currentTime = audio.duration * (Number(progress.value) / 100);
   });
   audio.addEventListener("play", () => cta.classList.remove("voice-cta-ready"));
-  audio.addEventListener("ended", () => cta.classList.add("voice-cta-ready"));
+  audio.addEventListener("ended", () => {
+    if (!cta.disabled) cta.classList.add("voice-cta-ready");
+  });
   ["loadedmetadata", "timeupdate", "play", "pause", "ended"].forEach(event => audio.addEventListener(event, updatePlayer));
   updatePlayer();
 }
@@ -414,124 +432,133 @@ function checkoutUrl() {
 
 function purchaseButton() {
   const url = checkoutUrl();
-  if (url) return `<a class="primary" href="${escapeHtml(url)}">Quero meu guia <span aria-hidden="true">→</span></a>`;
-  if (oferta.demonstracao) return primary("Quero meu guia", "purchase");
-  return '<a class="primary" href="#amostra">Ler uma amostra <span aria-hidden="true">→</span></a>';
-}
-
-function price() {
-  if (!oferta.preco) return "";
-  return `<div class="price">
-    ${oferta.precoReferencia ? `<del>${escapeHtml(oferta.precoReferencia)}</del>` : ""}
-    <strong>${escapeHtml(oferta.preco)}</strong>
-    ${oferta.demonstracao ? '<span class="micro">Valores ilustrativos</span>' : ""}
-  </div>`;
+  if (url) return `<a class="primary" href="${escapeHtml(url)}">QUERO O GUIA <span aria-hidden="true">→</span></a>`;
+  if (oferta.demonstracao) return primary("QUERO O GUIA", "purchase");
+  return '<a class="primary" href="#faq-title">Ver perguntas frequentes <span aria-hidden="true">→</span></a>';
 }
 
 function testimonials() {
-  const depoimentos = oferta.depoimentos.filter(item => oferta.demonstracao || !item.ilustrativo);
+  const depoimentos = oferta.depoimentos.filter(item => !item.ilustrativo);
   if (!depoimentos.length) return "";
-  return `<section class="offer-section" aria-labelledby="proof-title">
+  return `<section class="offer-section testimonials-section" aria-labelledby="proof-title">
     <div class="section-head">
-      <p class="kicker">Experiências com o material</p>
-      <h2 id="proof-title">${oferta.demonstracao ? "Exemplos de depoimentos" : "O que dizem os leitores"}</h2>
-      ${oferta.demonstracao ? '<p class="muted">Relatos e nomes fictícios para ilustrar esta seção.</p>' : ""}
+      <p class="kicker">Experiências com As 7 Dores Silenciosas</p>
+      <h2 id="proof-title">Palavras de quem já começou</h2>
     </div>
     <div class="three-column">
       ${depoimentos.map(item => `<figure class="proof-card">
-        <figcaption><strong>${escapeHtml(item.nome)}</strong><span>${escapeHtml(item.tema)}</span></figcaption>
+        <span class="proof-stars" role="img" aria-label="5 estrelas">★★★★★</span>
         <blockquote>“${escapeHtml(item.texto)}”</blockquote>
+        <figcaption>
+          <div class="proof-identity">
+            <img src="${escapeHtml(item.foto)}" width="56" height="56" loading="lazy" decoding="async" alt="Foto de ${escapeHtml(item.nome)}">
+            <div class="proof-person"><strong>${escapeHtml(item.nome)}</strong><span>${escapeHtml(item.local)}</span></div>
+          </div>
+          <span class="proof-badge"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m12 2 3 2 3.5.5.5 3.5 2 4-2 3-.5 3.5-3.5.5-3 2-3-2-3.5-.5-.5-3.5-2-3 2-4 .5-3.5L9 4Z"/><path d="M8 10h2a2 2 0 0 1 2 1 2 2 0 0 1 2-1h2v6h-2a2 2 0 0 0-2 1 2 2 0 0 0-2-1H8Z"/><path d="M12 11v6"/></svg>Relato de leitora</span>
+        </figcaption>
       </figure>`).join("")}
     </div>
   </section>`;
 }
 
-function garantia() {
-  const dias = oferta.garantiaDias;
-  if (!dias) return "";
-  return `<div class="guarantee"><span class="guarantee-number" aria-hidden="true">${dias}<small>DIAS</small></span>
-    <div><strong>${oferta.demonstracao ? `Exemplo de garantia de ${dias} dias` : `Garantia de ${dias} dias`}</strong>
-    <p>${oferta.demonstracao ? "Esta seção ilustra onde ficam as condições de reembolso da oferta." : "Confira no checkout as condições e o canal para solicitar o reembolso."}</p></div></div>`;
-}
-
 function telaOferta() {
   const { tema, objetivo } = resultado();
   return `<div class="sales">
-    <section class="offer-hero" aria-labelledby="stage-title">
-      <div class="offer-hero-art">
-        <img src="mockup-7-dores.webp" width="1536" height="1024" alt="Mockup do guia As 7 Dores Silenciosas: Como Curar a Alma, com capa ameixa e detalhes em cobre">
+    <section class="conversion-welcome" aria-labelledby="stage-title">
+      <div class="welcome-copy">
+        ${heading("Você tomou a decisão certa!", `Pelas suas respostas, <strong>${tema.nome.toLowerCase()}</strong> parece ser um tema que merece atenção na sua história. Isso não define quem você é; pode ser um começo para se compreender melhor com o guia <strong>As 7 Dores Silenciosas</strong>.`)}
+        <p class="welcome-voice">“Preparei este guia para caminhar com você nesse processo, com reflexões, exercícios simples e orações que ajudam a levar para o papel e para Deus aquilo que às vezes fica guardado.”</p>
+        <p class="welcome-signature">Com carinho,<br><strong>Padre Felipe Pinheiros</strong></p>
       </div>
-      <div class="offer-hero-copy">
-        ${heading(`${escapeHtml(oferta.titulo)}<br><em>${escapeHtml(oferta.subtitulo)}</em>`, `Seu quiz apontou para <strong>${tema.nome.toLowerCase()}</strong>. Comece por esse capítulo e use o guia para entender em que situações esse tema aparece e como você pode responder a elas.`, escapeHtml(oferta.formato))}
-        ${price()}
+    </section>
+
+    <section class="offer-section mission-section" aria-labelledby="mission-title">
+      <figure class="mission-portrait">
+        <img src="padre-campo.png" width="1536" height="1024" alt="Padre Felipe com uma Bíblia em um campo verde">
+      </figure>
+      <div class="mission-copy">
+        <p class="kicker">Fé que se transforma em cuidado</p>
+        <h2 id="mission-title">Sua mudança pode mudar muitas vidas</h2>
+        <p>Como já te falei, hoje além de ser doutor em Teologia, também sou responsável pela Paróquia de São Benedito, localizada no Rio de Janeiro, onde temos grupos de apoio e projetos voluntários que já ajudou mais de 3 mil famílias. Apenas para manter a igreja de pé e conseguir continuar ajudando outras pessoas, existe uma pequena taxa simbólica de liberação do material, o preço de um lanche, que vai nos ajudar demais a continuar ajudando novas pessoas como você 🙏</p>
+      </div>
+    </section>
+
+    <section class="offer-section audience-section" aria-labelledby="audience-title">
+      <div class="book-art"><img src="capa-guia.png" width="600" height="600" alt="Capa do guia As 7 Dores Silenciosas: Curando a Alma na Prática"></div>
+      <div class="audience-copy">
+        <p class="kicker">Para quem é As 7 Dores Silenciosas</p>
+        <h2 id="audience-title">Um guia para quem sente que ainda há feridas pedindo cuidado</h2>
+        <p>As 7 Dores Silenciosas é um guia de reflexão espiritual, focado na cura real da alma e no livramento das feridas que um dia foram abertas e ainda não se fecharam completamente. Se você sente isso em sua vida, então esse material é pra você.</p>
+        <p>Com reflexões, perguntas para escrever, práticas simples e orações, você pode olhar para a própria história com fé e começar no seu ritmo.</p>
         ${purchaseButton()}
-        <a class="text-link" href="#amostra">Ler uma amostra antes</a>
-      </div>
-    </section>
-
-    <section class="offer-section" aria-labelledby="fit-title">
-      <div class="section-head">
-        <p class="kicker">Do resultado à prática</p>
-        <h2 id="fit-title">Como o guia pode ajudar você</h2>
-        <p class="muted">Você quer ${objetivo}. O capítulo sobre ${tema.nome.toLowerCase()} oferece uma situação para observar, uma pergunta para escrever e um passo para experimentar.</p>
-      </div>
-      <div class="comparison">
-        <div><h3>O que pode acontecer hoje</h3><p>${tema.exemplo}</p></div>
-        <div><h3>O que você pode praticar</h3><p>${tema.pratica}</p></div>
-      </div>
-    </section>
-
-    <section class="offer-section chapter-section" aria-labelledby="chapters-title">
-      <div class="section-head">
-        <p class="kicker">Dentro do guia</p>
-        <h2 id="chapters-title">Sete dores para reconhecer</h2>
-        <p class="muted">Cada capítulo combina leitura, uma pergunta de escrita, uma prática e uma oração.</p>
-      </div>
-      <ul class="chapter-list">
-        ${Object.values(temas).map(({ nome }) => `<li class="${nome === tema.nome ? "chapter-selected" : ""}"><span>${nome}</span>${nome === tema.nome ? '<small>Seu ponto de partida</small>' : ""}</li>`).join("")}
-      </ul>
-    </section>
-
-    <section class="offer-section sample" id="amostra" aria-labelledby="sample-title" tabindex="-1">
-      <div class="section-head">
-        <p class="kicker">Amostra do seu capítulo</p>
-        <h2 id="sample-title">${tema.nome}</h2>
-        <p class="muted">${tema.sinais}</p>
-      </div>
-      <div class="sample-grid">
-        <div><h3>Pergunta para escrever</h3><p>${tema.pergunta}</p></div>
-        <div><h3>Oração para começar</h3><p>${tema.oracao}</p></div>
+        <p class="fee-note">A taxa simbólica é 100% usada para retribuir e ajudar pessoas que também buscam mudança.</p>
       </div>
     </section>
 
     ${testimonials()}
 
-    <section class="offer-section faq" aria-labelledby="faq-title">
-      <div class="section-head"><h2 id="faq-title">Perguntas frequentes</h2></div>
-      <details><summary>Preciso ler os capítulos em ordem?</summary><p>Você pode começar pelo tema indicado no quiz e seguir na ordem que fizer sentido para você.</p></details>
-      <details><summary>Que tipo de material vou encontrar?</summary><p>Um guia digital com sete temas, exemplos do dia a dia, exercícios de escrita e orações curtas para fazer no seu ritmo.</p></details>
-      <details><summary>O guia substitui acompanhamento profissional?</summary><p>O guia é um recurso de reflexão e espiritualidade. Ele pode acompanhar o cuidado profissional que você já recebe ou venha a buscar.</p></details>
-      ${oferta.garantiaDias ? `<details><summary>Como funciona a garantia?</summary><p>${oferta.demonstracao ? "A garantia exibida é ilustrativa. As condições finais deverão constar no checkout." : "O prazo e as condições para pedir reembolso constam no checkout."}</p></details>` : ""}
+    <section class="offer-section changes-section" aria-labelledby="fit-title">
+      <div class="section-head">
+        <p class="kicker">Um começo possível, no seu ritmo</p>
+        <h2 id="fit-title">O que você poderá praticar com o guia</h2>
+        <p class="muted">Você disse que gostaria de ${objetivo}. O material foi pensado para transformar essa vontade em pequenos momentos de reflexão e prática.</p>
+      </div>
+      <div class="change-grid">
+        <article><span aria-hidden="true">01</span><h3>Reconhecer o que está pesando</h3><p>Perceba situações e sentimentos que podem passar despercebidos na correria.</p></article>
+        <article><span aria-hidden="true">02</span><h3>Encontrar palavras para a sua história</h3><p>Use perguntas de escrita para organizar pensamentos sem precisar ter tudo resolvido.</p></article>
+        <article><span aria-hidden="true">03</span><h3>Experimentar um passo concreto</h3><p>Leve uma reflexão para uma atitude pequena e possível no seu cotidiano.</p></article>
+        <article><span aria-hidden="true">04</span><h3>Rezar com mais sinceridade</h3><p>Encontre orações curtas para apresentar a Deus aquilo que você está vivendo.</p></article>
+      </div>
     </section>
 
-    <section class="close-offer" aria-labelledby="close-title">
+    <section class="offer-section chapter-section" aria-labelledby="chapters-title">
+      <div class="section-head">
+        <p class="kicker">O que você vai encontrar</p>
+        <h2 id="chapters-title">Por onde começar dentro do Guia:</h2>
+        <p class="muted">Cada capítulo combina leitura, reflexões, perguntas, atividades práticas e orações profundas pra cada uma das dores silenciosas.</p>
+      </div>
+      <ul class="chapter-list">
+        ${Object.values(temas).map(({ nome }) => `<li class="${nome === tema.nome ? "chapter-selected" : ""}"><span>${nome}</span>${nome === tema.nome ? '<small>Seu ponto de partida</small>' : ""}</li>`).join("")}
+      </ul>
+      <p class="chapter-guidance">Lembre que a dor destacada nas suas respostas é um ponto de partida pra começar a usar o guia, mas os outros capítulos também são muito importantes pro seu crescimento espiritual e pra se livrar completamente dessas feridas escondidas.</p>
+    </section>
+
+    <section class="delivery-band" aria-labelledby="delivery-title">
+      <p class="kicker">Simples de receber e de começar</p>
+      <h2 id="delivery-title">Seu guia chega no WhatsApp e no e-mail</h2>
+      <div class="delivery-steps">
+        <div><span>1</span><p>Finalize o pedido com seus dados de contato.</p></div>
+        <div><span>2</span><p>Receba o acesso ao material no WhatsApp e no e-mail, assim que o pagamento for confirmado.</p></div>
+        <div><span>3</span><p>Abra o guia no celular ou computador e comece pelo tema que faz sentido para você.</p></div>
+      </div>
+    </section>
+
+    <section class="close-offer conversion-close" aria-labelledby="close-title">
+      <p class="kicker">Seu primeiro passo pode começar hoje</p>
       ${symbol}
-      <h2 id="close-title">Comece pela dor que apareceu nas suas respostas</h2>
-      <p>Um guia para olhar para a sua história com tempo e encontrar uma prática que caiba no seu dia.</p>
-      ${price()}
+      <h2 id="close-title">As 7 Dores Silenciosas: comece a cuidar do que ainda dói</h2>
+      <figure class="close-book-mockup"><img src="capa-guia.png" width="600" height="600" alt="Mockup do guia As 7 Dores Silenciosas"></figure>
+      <p>Se chegou até aqui, talvez já exista em você o desejo de compreender o que sente e cuidar disso com mais carinho. Comece pelo tema que apareceu nas suas respostas, uma página de cada vez.</p>
       ${purchaseButton()}
-      ${garantia()}
+      <p class="checkout-note">100% do valor arrecadado é usado pra retribuir e ajudar a população.</p>
     </section>
 
-    <button class="restart" type="button" data-action="restart">Refazer o quiz</button>
-    <div class="sticky-offer">${purchaseButton()}</div>
+    <section class="offer-section faq" aria-labelledby="faq-title">
+      <div class="section-head"><p class="kicker">Para decidir com tranquilidade</p><h2 id="faq-title">Perguntas frequentes</h2></div>
+      <details><summary>Como recebo o guia?</summary><p>O acesso é enviado pelo WhatsApp e pelo e-mail informados no pedido, assim que o pagamento for confirmado. Confira também sua caixa de spam ou promoções.</p></details>
+      <details><summary>É um livro físico?</summary><p>Não. É um guia digital, para acessar no celular ou computador.</p></details>
+      <details><summary>Preciso ler os capítulos em ordem?</summary><p>Não. Você pode começar pelo tema indicado no quiz e seguir no seu ritmo.</p></details>
+      <details><summary>Preciso ter facilidade para escrever ou rezar?</summary><p>Não. As perguntas e orações são um ponto de partida. Você pode adaptar as práticas à sua realidade e fazer tudo no seu tempo.</p></details>
+      <details><summary>O guia é gratuito?</summary><p>Para você receber, existe uma pequena taxa simbólica que usamos como doação para os projetos sociais da Paróquia.</p></details>
+    </section>
+
+    <div class="sticky-offer" hidden>${purchaseButton()}</div>
     ${oferta.demonstracao ? `<dialog id="checkout-demo" aria-labelledby="checkout-title">
       <form method="dialog"><button class="dialog-close" aria-label="Fechar">×</button></form>
       <p class="kicker">Simulação de compra</p>
       <h2 id="checkout-title">${escapeHtml(oferta.titulo)}</h2>
       <p class="muted">Nesta prévia, o botão demonstra o ponto de entrada para a compra. Nenhum pagamento é processado.</p>
-      ${price()}
-      <a class="primary" href="#amostra" data-action="sample">Voltar para a amostra</a>
+      ${primary("Fechar prévia", "sample")}
     </dialog>` : ""}
   </div>`;
 }
@@ -547,6 +574,8 @@ function showAnalysis() {
 }
 
 function render() {
+  window.clearTimeout(stickyOfferTimer);
+  document.body.classList.remove("sticky-offer-visible");
   const etapa = etapas[current];
   document.body.dataset.view = etapa.tipo;
   back.hidden = current === 0 || etapa.tipo === "analise";
@@ -572,13 +601,24 @@ function render() {
       setupVoicePlayer();
       break;
     case "caminho": stage.innerHTML = telaCaminho(); break;
-    case "oferta": stage.innerHTML = telaOferta(); break;
+    case "oferta": {
+      stage.innerHTML = telaOferta();
+      const stickyOffer = stage.querySelector(".sticky-offer");
+      stickyOfferTimer = window.setTimeout(() => {
+        if (!stickyOffer.isConnected) return;
+        stickyOffer.hidden = false;
+        document.body.classList.add("sticky-offer-visible");
+      }, 50000);
+      break;
+    }
     default: stage.innerHTML = pergunta(etapa);
   }
 }
 
 function go(index) {
   window.clearInterval(analysisTimer);
+  window.clearInterval(voiceUnlockTimer);
+  stage.querySelector("#voice-audio")?.pause();
   current = index;
   render();
   window.scrollTo(0, 0);
@@ -589,7 +629,7 @@ back.addEventListener("click", () => go(current - 1 === analysisIndex ? current 
 
 stage.addEventListener("click", event => {
   const control = event.target.closest("[data-choice], [data-action]");
-  if (!control) return;
+  if (!control || control.disabled) return;
   const etapa = etapas[current];
 
   if (control.dataset.choice !== undefined) {
@@ -614,12 +654,13 @@ stage.addEventListener("click", event => {
 
   switch (control.dataset.action) {
     case "next": go(current + 1); break;
+    case "preview-offer":
+      answers.clear();
+      answers.set("objetivo", [2]);
+      go(etapas.findIndex(({ tipo }) => tipo === "oferta"));
+      break;
     case "purchase": stage.querySelector("#checkout-demo").showModal(); break;
     case "sample": stage.querySelector("#checkout-demo").close(); break;
-    case "restart":
-      answers.clear();
-      go(0);
-      break;
   }
 });
 

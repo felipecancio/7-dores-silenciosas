@@ -1,12 +1,31 @@
-// Preencha os dados reais e mude demonstracao para false para ativar a venda.
-const demonstracao = true;
+// Os botões da oferta direcionam para o checkout configurado abaixo.
+const demonstracao = false;
+const depoimentosLeitoras = [
+  {
+    nome: "Maria Luiza",
+    local: "PR",
+    foto: "depoimento-maria-luiza.png",
+    texto: "Fiquei maravilhada com o conteúdo do guia. É uma leitura muito leve que traz muitas reflexões pra situações que já vivi, ainda não li tudo, mas até agora só tenho a agradecer."
+  },
+  {
+    nome: "Fabiana Caldeira",
+    local: "BH",
+    foto: "depoimento-fabiana.jpeg",
+    texto: "Já recomendei pra todas as minhas amigas. Muito impressionante a identificação que tive com a palavra do livro...amei demais e certamente sou uma nova pessoa agora."
+  },
+  {
+    nome: "Solange Paiva",
+    local: "RJ",
+    foto: "depoimento-solange.jpeg",
+    texto: "Queria muito ter achado isso aqui antes!!! Pra mim o guia é algo necessário na vida de todo mundo. Vc sai transformado!!"
+  }
+];
 const ofertaReal = {
-  checkoutUrl: "",
+  checkoutUrl: "https://pay.hotmart.com/U108549009F?checkoutMode=10",
   preco: "",
   precoReferencia: "",
   garantiaDias: 0,
-  // Cada relato autorizado tem nome, tema e texto.
-  depoimentos: []
+  depoimentos: depoimentosLeitoras
 };
 
 const ofertaExemplo = {
@@ -14,26 +33,7 @@ const ofertaExemplo = {
   precoReferencia: "R$ 97,00",
   checkoutUrl: "",
   garantiaDias: 7,
-  depoimentos: [
-    {
-      ilustrativo: true,
-      nome: "Helena",
-      tema: "Sobre dar nome ao que sente",
-      texto: "A pergunta sobre pedir ajuda me fez pensar em quantas vezes eu dizia que estava tudo bem, mesmo querendo conversar."
-    },
-    {
-      ilustrativo: true,
-      nome: "Marina",
-      tema: "Sobre os exercícios de escrita",
-      texto: "Escrevi sobre uma situação pequena do meu dia. Colocar aquilo no papel me ajudou a entender por que eu fiquei tão mexida."
-    },
-    {
-      ilustrativo: true,
-      nome: "Clara",
-      tema: "Sobre retomar a oração",
-      texto: "Gostei de ter uma oração curta para começar. Foi um jeito de falar com Deus sobre algo que eu vinha evitando."
-    }
-  ]
+  depoimentos: depoimentosLeitoras
 };
 
 const oferta = {
