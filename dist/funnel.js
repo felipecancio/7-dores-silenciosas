@@ -266,7 +266,6 @@ function inicio() {
     <div class="intro-copy">
       ${heading("Que dor você tem carregado <em>em silêncio?</em>", "Responda a algumas perguntas para reconhecer o que tem pesado na sua vida e encontrar um primeiro passo de cura.", "Quiz de reflexão")}
       ${primary("Começar")}
-      <button class="temporary-shortcut" type="button" data-action="preview-offer">Atalho temporário: abrir página final →</button>
       <p class="micro">Leva apenas <strong>1 minuto</strong></p>
     </div>
   </div>`;
@@ -313,11 +312,11 @@ function telaResultado() {
     <div class="symbol-tile">${symbol}</div>
     ${heading(`Suas principais feridas vêm da:<br><em>${joinList(feridas.map(tema => tema.nome.toLowerCase()))}</em>`, "", "Seu resultado")}
     ${feridas.map(tema => `<p class="muted">${tema.sinais}</p>`).join("")}
-    <p class="result-social-proof">73% das pessoas deram respostas parecidas com as suas e já conseguiram ajuda pra se libertarem da dor que as atormentavam 🙏</p>
     <div class="insight">
       <p><strong>Onde você sente isso</strong><br>Esse desconforto aparece ${joinList(areas)}.</p>
       <p><strong>O que você quer mudar</strong><br>Seu desejo é ${objetivo}.</p>
     </div>
+    <p class="result-social-proof">Mais de 11 mil pessoas deram respostas parecidas com as suas e já conseguiram ajuda pra se libertarem da dor que as atormentavam 🙏</p>
     ${primary("Ver por onde começar")}
   </div>`;
 }
@@ -654,11 +653,6 @@ stage.addEventListener("click", event => {
 
   switch (control.dataset.action) {
     case "next": go(current + 1); break;
-    case "preview-offer":
-      answers.clear();
-      answers.set("objetivo", [2]);
-      go(etapas.findIndex(({ tipo }) => tipo === "oferta"));
-      break;
     case "purchase": stage.querySelector("#checkout-demo").showModal(); break;
     case "sample": stage.querySelector("#checkout-demo").close(); break;
   }
