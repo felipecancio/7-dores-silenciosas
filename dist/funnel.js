@@ -210,6 +210,59 @@ let current = 0;
 let analysisTimer;
 let voiceUnlockTimer;
 let stickyOfferTimer;
+let offerTrackingCleanup;
+let stepEnteredAt = performance.now();
+
+function stepAnalyticsData(index = current) {
+  const etapa = etapas[index];
+  const questionNumber = etapas.slice(0, index + 1).filter(item => item.opcoes).length;
+  return {
+    step_id: etapa.opcoes ? `question_${String(questionNumber).padStart(2, "0")}` : etapa.id,
+    step_index: index + 1,
+    step_type: etapa.opcoes ? "question" : etapa.tipo,
+    ...(etapa.opcoes ? { question_number: questionNumber } : {})
+  };
+}
+
+function trackFunnelEvent(name, values = {}, onceKey) {
+  const analytics = window.funnelAnalytics;
+  if (!analytics) return;
+  const details = { ...stepAnalyticsData(), ...values };
+  if (onceKey === undefined) analytics.track(name, details);
+  else analytics.trackOnce(name, onceKey, details);
+}
+
+function stepElapsedSeconds() {
+  return Math.max(0, Math.round((performance.now() - stepEnteredAt) / 1000));
+}
+
+function setupOfferTracking() {
+  if (typeof window.IntersectionObserver !== "function") return;
+  const observer = new window.IntersectionObserver(entries => {
+    if (document.visibilityState !== "visible") return;
+    for (const entry of entries) {
+      if (!entry.isIntersecting || entry.intersectionRatio < 0.5) continue;
+      const position = entry.target.dataset.checkoutPosition;
+      trackFunnelEvent("cta_view", { cta_position: position, elapsed_seconds: stepElapsedSeconds() }, position);
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: 0.5 });
+  const observeButtons = () => {
+    for (const button of stage.querySelectorAll("[data-checkout-position]")) {
+      observer.unobserve(button);
+      observer.observe(button);
+    }
+  };
+  const onVisibilityChange = () => {
+    if (document.visibilityState === "visible") observeButtons();
+  };
+  observeButtons();
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  offerTrackingCleanup = () => {
+    observer.disconnect();
+    document.removeEventListener("visibilitychange", onVisibilityChange);
+  };
+}
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[character]);
@@ -367,6 +420,7 @@ function setupVoicePlayer() {
     cta.disabled = waiting;
     if (!waiting) {
       window.clearInterval(voiceUnlockTimer);
+      trackFunnelEvent("audio_continue_available", { elapsed_seconds: stepElapsedSeconds() }, "message");
       if (audio.ended) cta.classList.add("voice-cta-ready");
     }
   };
@@ -389,9 +443,32 @@ function setupVoicePlayer() {
   progress.addEventListener("input", () => {
     if (Number.isFinite(audio.duration)) audio.currentTime = audio.duration * (Number(progress.value) / 100);
   });
-  audio.addEventListener("play", () => cta.classList.remove("voice-cta-ready"));
+  const listenedSeconds = () => {
+    let seconds = 0;
+    for (let index = 0; index < audio.played.length; index++) seconds += audio.played.end(index) - audio.played.start(index);
+    return seconds;
+  };
+  audio.addEventListener("play", () => {
+    cta.classList.remove("voice-cta-ready");
+    trackFunnelEvent("audio_start", {}, "message");
+  });
+  audio.addEventListener("timeupdate", () => {
+    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    const seconds = listenedSeconds();
+    for (const percent of [25, 50, 75]) {
+      if (seconds / audio.duration * 100 >= percent) {
+        trackFunnelEvent("audio_progress", { audio_percent: percent, audio_seconds: Math.floor(seconds) }, String(percent));
+      }
+    }
+  });
   audio.addEventListener("ended", () => {
     if (!cta.disabled) cta.classList.add("voice-cta-ready");
+    if (Number.isFinite(audio.duration) && audio.duration > 0 && listenedSeconds() >= audio.duration * 0.95) {
+      trackFunnelEvent("audio_complete", { audio_seconds: Math.floor(listenedSeconds()) }, "message");
+    }
+  });
+  audio.addEventListener("error", () => {
+    trackFunnelEvent("audio_error", { error_code: audio.error?.code ?? 0 }, "message");
   });
   ["loadedmetadata", "timeupdate", "play", "pause", "ended"].forEach(event => audio.addEventListener(event, updatePlayer));
   updatePlayer();
@@ -429,9 +506,9 @@ function checkoutUrl() {
   return "";
 }
 
-function purchaseButton() {
+function purchaseButton(position) {
   const url = checkoutUrl();
-  if (url) return `<a class="primary" href="${escapeHtml(url)}">QUERO O GUIA <span aria-hidden="true">→</span></a>`;
+  if (url) return `<a class="primary" data-checkout-position="${escapeHtml(position)}" href="${escapeHtml(url)}">QUERO O GUIA <span aria-hidden="true">→</span></a>`;
   if (oferta.demonstracao) return primary("QUERO O GUIA", "purchase");
   return '<a class="primary" href="#faq-title">Ver perguntas frequentes <span aria-hidden="true">→</span></a>';
 }
@@ -489,7 +566,7 @@ function telaOferta() {
         <h2 id="audience-title">Um guia para quem sente que ainda há feridas pedindo cuidado</h2>
         <p>As 7 Dores Silenciosas é um guia de reflexão espiritual, focado na cura real da alma e no livramento das feridas que um dia foram abertas e ainda não se fecharam completamente. Se você sente isso em sua vida, então esse material é pra você.</p>
         <p>Com reflexões, perguntas para escrever, práticas simples e orações, você pode olhar para a própria história com fé e começar no seu ritmo.</p>
-        ${purchaseButton()}
+        ${purchaseButton("audience")}
         <p class="fee-note">A taxa simbólica é 100% usada para retribuir e ajudar pessoas que também buscam mudança.</p>
       </div>
     </section>
@@ -538,7 +615,7 @@ function telaOferta() {
       <h2 id="close-title">As 7 Dores Silenciosas: comece a cuidar do que ainda dói</h2>
       <figure class="close-book-mockup"><img src="capa-guia.png" width="600" height="600" alt="Mockup do guia As 7 Dores Silenciosas"></figure>
       <p>Se chegou até aqui, talvez já exista em você o desejo de compreender o que sente e cuidar disso com mais carinho. Comece pelo tema que apareceu nas suas respostas, uma página de cada vez.</p>
-      ${purchaseButton()}
+      ${purchaseButton("final")}
       <p class="checkout-note">100% do valor arrecadado é usado pra retribuir e ajudar a população.</p>
     </section>
 
@@ -551,7 +628,7 @@ function telaOferta() {
       <details><summary>O guia é gratuito?</summary><p>Para você receber, existe uma pequena taxa simbólica que usamos como doação para os projetos sociais da Paróquia.</p></details>
     </section>
 
-    <div class="sticky-offer" hidden>${purchaseButton()}</div>
+    <div class="sticky-offer" hidden>${purchaseButton("sticky_mobile")}</div>
     ${oferta.demonstracao ? `<dialog id="checkout-demo" aria-labelledby="checkout-title">
       <form method="dialog"><button class="dialog-close" aria-label="Fechar">×</button></form>
       <p class="kicker">Simulação de compra</p>
@@ -574,6 +651,9 @@ function showAnalysis() {
 
 function render() {
   window.clearTimeout(stickyOfferTimer);
+  offerTrackingCleanup?.();
+  offerTrackingCleanup = undefined;
+  stepEnteredAt = performance.now();
   document.body.classList.remove("sticky-offer-visible");
   const etapa = etapas[current];
   document.body.dataset.view = etapa.tipo;
@@ -602,6 +682,7 @@ function render() {
     case "caminho": stage.innerHTML = telaCaminho(); break;
     case "oferta": {
       stage.innerHTML = telaOferta();
+      setupOfferTracking();
       const stickyOffer = stage.querySelector(".sticky-offer");
       stickyOfferTimer = window.setTimeout(() => {
         if (!stickyOffer.isConnected) return;
@@ -612,9 +693,20 @@ function render() {
     }
     default: stage.innerHTML = pergunta(etapa);
   }
+  trackFunnelEvent("funnel_step_view");
+  const milestone = { resultado: "result_view", mensagem: "audio_step_view", oferta: "offer_view" }[etapa.tipo];
+  if (milestone) trackFunnelEvent(milestone, {}, etapa.id);
 }
 
 function go(index) {
+  if (index > current) {
+    trackFunnelEvent("funnel_step_complete", { elapsed_seconds: stepElapsedSeconds() });
+    if (etapas[current].tipo === "inicio") trackFunnelEvent("quiz_start", {}, "quiz");
+    if (etapas[current].opcoes) trackFunnelEvent("quiz_question_complete", { elapsed_seconds: stepElapsedSeconds() });
+    if (etapas[index].tipo === "analise") trackFunnelEvent("quiz_complete", {}, "quiz");
+  } else if (index < current) {
+    trackFunnelEvent("funnel_back", { target_step_index: index + 1, elapsed_seconds: stepElapsedSeconds() });
+  }
   window.clearInterval(analysisTimer);
   window.clearInterval(voiceUnlockTimer);
   stage.querySelector("#voice-audio")?.pause();
@@ -627,8 +719,12 @@ function go(index) {
 back.addEventListener("click", () => go(current - 1 === analysisIndex ? current - 2 : current - 1));
 
 stage.addEventListener("click", event => {
-  const control = event.target.closest("[data-choice], [data-action]");
+  const control = event.target.closest("[data-choice], [data-action], [data-checkout-position]");
   if (!control || control.disabled) return;
+  if (control.dataset.checkoutPosition) {
+    trackFunnelEvent("checkout_click", { cta_position: control.dataset.checkoutPosition, elapsed_seconds: stepElapsedSeconds() });
+    return;
+  }
   const etapa = etapas[current];
 
   if (control.dataset.choice !== undefined) {
@@ -656,6 +752,12 @@ stage.addEventListener("click", event => {
     case "purchase": stage.querySelector("#checkout-demo").showModal(); break;
     case "sample": stage.querySelector("#checkout-demo").close(); break;
   }
+});
+
+stage.addEventListener("auxclick", event => {
+  if (event.button !== 1) return;
+  const control = event.target.closest("[data-checkout-position]");
+  if (control) trackFunnelEvent("checkout_click", { cta_position: control.dataset.checkoutPosition, elapsed_seconds: stepElapsedSeconds() });
 });
 
 render();
